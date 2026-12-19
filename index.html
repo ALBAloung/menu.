@@ -171,6 +171,61 @@
         text-transform: uppercase;
       }
 
+      html { scroll-padding-top: 74px; }
+      .category-bar {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 10;
+        display: flex;
+        background: #fffdf8;
+        border-bottom: 1px solid #dfba6b;
+        box-shadow: 0 3px 12px #573a0912;
+        font-size: 14px;
+      }
+      .category-links { display: flex; overflow-x: auto; white-space: nowrap; }
+      .category-bar a, .category-bar summary {
+        display: block;
+        padding: 15px 14px;
+        color: #674b19;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .category-bar summary { white-space: nowrap; background: #674b19; color: white; }
+      .category-bar summary::-webkit-details-marker { display: none; }
+      .category-bar a:hover, .category-bar a:focus { background: #f6e8c9; }
+      .category-list {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: min(100%, 390px);
+        max-height: 74vh;
+        overflow: auto;
+        background: white;
+        box-shadow: 0 8px 20px #37240b22;
+      }
+      .category-list .sub { padding-left: 32px; font-size: 13px; }
+      .category-list a:not(.sub) { background: #faf4e7; font-weight: 600; }
+      @media screen { body { padding-top: 78px; } }
+      @media print { .category-bar { display: none; } }
+
+      .new-card {
+        border: 1px solid #dfba6b;
+        padding: 14px;
+        text-decoration: none;
+      }
+      .new-card:hover, .new-card:focus-visible {
+        background: #fff9ed;
+      }
+      .new-card img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-bottom: 12px;
+      }
+      .menu-item-wrapper:target {
+        scroll-margin-top: 65px;
+      }
+
       @media (max-width: 768px) {
         .grid-2 {
           grid-template-columns: 1fr;
@@ -203,6 +258,13 @@
     </style>
   </head>
   <body>
+    <nav class="category-bar" aria-label="Menu categories">
+      <details>
+        <summary>☰ Menu</summary>
+        <div class="category-list"></div>
+      </details>
+      <div class="category-links"></div>
+    </nav>
     <div class="menu-container">
       <div class="header">
         <img
@@ -210,6 +272,22 @@
           src="WhatsApp Image 2026-05-04 at 3.06.17 PM.jpeg"
           alt="ALBA Logo"
         />
+      </div>
+
+      <div class="menu-section">
+        <div class="section-title"><span>New at ALBA | <bdi lang="ar">جديد بألبا</bdi></span></div>
+        <div class="grid-2">
+          <a class="new-card" href="#caesar-chicken-burger">
+            <img src="images/caesar-chicken-burger.webp" width="800" height="600" alt="" />
+            <span class="item-name">Caesar Chicken Burger <bdi lang="ar">برغر دجاج سيزر</bdi></span>
+            <span class="item-price" aria-hidden="true"> ↓</span>
+          </a>
+          <a class="new-card" href="#cheese-board-wine">
+            <img src="images/cheese-board-wine.webp" width="800" height="600" alt="" />
+            <span class="item-name">Cheese Board &amp; Wine <bdi lang="ar">لوح أجبان مع نبيذ</bdi></span>
+            <span class="item-price" aria-hidden="true"> ↓</span>
+          </a>
+        </div>
       </div>
 
       <div class="menu-section">
@@ -564,6 +642,30 @@
 
           <div class="sub-category">Alba Specials</div>
 
+          <div class="menu-item-wrapper" id="cheese-board-wine">
+            <div class="menu-item">
+              <span class="item-name">Cheese Board &amp; Wine <bdi lang="ar">لوح أجبان مع نبيذ</bdi></span>
+            </div>
+            <div class="menu-item">
+              <span class="item-ingredients">For two · One bottle of wine<br />
+                <bdi lang="ar">لشخصين مع زجاجة نبيذ واحدة</bdi>
+              </span>
+              <span class="item-dots"></span>
+              <span class="item-price">35.00$</span>
+            </div>
+            <div class="menu-item">
+              <span class="item-ingredients">For four · Two bottles of wine<br />
+                <bdi lang="ar">لأربعة أشخاص مع زجاجتَي نبيذ</bdi>
+              </span>
+              <span class="item-dots"></span>
+              <span class="item-price">50.00$</span>
+            </div>
+            <div class="item-ingredients">
+              Advance reservation required<br />
+              <bdi lang="ar">الحجز المسبق مطلوب</bdi>
+            </div>
+          </div>
+
           <div class="menu-item-wrapper">
             <div class="menu-item">
               <span class="item-name">Beef tacos (3 pieces)تاكو لحم بقر</span
@@ -649,6 +751,18 @@
 </div>
 
 <div class="sub-category">Burgers</div>
+
+<div class="menu-item-wrapper" id="caesar-chicken-burger">
+  <div class="menu-item">
+    <span class="item-name">Caesar Chicken Burger <bdi lang="ar">برغر دجاج سيزر</bdi></span>
+    <span class="item-dots"></span>
+    <span class="item-price">6.00$</span>
+  </div>
+  <div class="item-ingredients">
+    35 g protein · 493 calories<br />
+    <bdi lang="ar" dir="rtl">35 غ بروتين · 493 سعرة حرارية</bdi>
+  </div>
+</div>
 
 <div class="menu-item-wrapper">
   <div class="menu-item">
@@ -1595,6 +1709,35 @@
 
       <div class="footer">Thank you for visiting ALBA Resto & Cafe</div>
     </div>
+    <script>
+      const bar = document.querySelector(".category-bar");
+      const menu = bar.querySelector("details");
+      const links = bar.querySelector(".category-links");
+      const list = bar.querySelector(".category-list");
+      document.querySelectorAll(".section-title, .sub-category").forEach(title => {
+        const label = title.textContent.trim().split(/[^ -~]/)[0].replace(/ *\| *$/, "").trim();
+        title.id = "category-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
+        const link = document.createElement("a");
+        link.href = "#" + title.id;
+        link.textContent = label;
+        if (title.classList.contains("sub-category")) link.className = "sub";
+        list.append(link);
+        links.append(link.cloneNode(true));
+      });
+      const offer = document.createElement("a");
+      offer.href = "#cheese-board-wine";
+      offer.textContent = "Cheese Board & Wine";
+      links.firstChild.after(offer);
+      document.addEventListener("click", event => {
+        if (!menu.contains(event.target) || event.target.closest("a")) menu.open = false;
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && menu.open) {
+          menu.open = false;
+          menu.querySelector("summary").focus();
+        }
+      });
+    </script>
   </body>
 </html>
 
