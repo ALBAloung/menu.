@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#674b19" />
     <title>ALBA Resto & Cafe Menu</title>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Poppins:wght@300;400;600&display=swap");
@@ -182,6 +184,21 @@
         box-shadow: 0 3px 12px #573a0912;
         font-size: 14px;
       }
+      #fullscreen {
+        margin-left: auto;
+        flex: 0 0 48px;
+        min-height: 48px;
+        border: 0;
+        border-left: 1px solid #dfba6b;
+        background: #fffdf8;
+        color: #674b19;
+        font-size: 24px;
+        cursor: pointer;
+      }
+      #fullscreen:hover, #fullscreen:focus-visible { background: #f6e8c9; }
+      @media (display-mode: fullscreen) {
+        #fullscreen:not([aria-pressed="true"]) { display: none; }
+      }
       .category-links { display: flex; overflow-x: auto; white-space: nowrap; }
       .category-bar a, .category-bar summary {
         display: block;
@@ -264,7 +281,9 @@
         <div class="category-list"></div>
       </details>
       <div class="category-links"></div>
+      <button type="button" id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen" aria-pressed="false">⛶</button>
     </nav>
+    <main id="menu-content" style="display: contents">
     <div class="menu-container">
       <div class="header">
         <img
@@ -1709,25 +1728,32 @@
 
       <div class="footer">Thank you for visiting ALBA Resto & Cafe</div>
     </div>
+    </main>
     <script>
       const bar = document.querySelector(".category-bar");
       const menu = bar.querySelector("details");
       const links = bar.querySelector(".category-links");
       const list = bar.querySelector(".category-list");
-      document.querySelectorAll(".section-title, .sub-category").forEach(title => {
-        const label = title.textContent.trim().split(/[^ -~]/)[0].replace(/ *\| *$/, "").trim();
-        title.id = "category-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
-        const link = document.createElement("a");
-        link.href = "#" + title.id;
-        link.textContent = label;
-        if (title.classList.contains("sub-category")) link.className = "sub";
-        list.append(link);
-        links.append(link.cloneNode(true));
-      });
-      const offer = document.createElement("a");
-      offer.href = "#cheese-board-wine";
-      offer.textContent = "Cheese Board & Wine";
-      links.firstChild.after(offer);
+      function buildNavigation() {
+        links.replaceChildren();
+        list.replaceChildren();
+        document.querySelectorAll(".section-title, .sub-category").forEach(title => {
+          const label = title.textContent.trim().split(/[^ -~]/)[0].replace(/ *\| *$/, "").trim();
+          title.id = "category-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
+          const link = document.createElement("a");
+          link.href = "#" + title.id;
+          link.textContent = label;
+          if (title.classList.contains("sub-category")) link.className = "sub";
+          list.append(link);
+          links.append(link.cloneNode(true));
+        });
+        const offer = document.createElement("a");
+        offer.href = "#cheese-board-wine";
+        offer.textContent = "Cheese Board & Wine";
+        links.firstChild.after(offer);
+      }
+      let menuHTML = document.querySelector("#menu-content").innerHTML;
+      buildNavigation();
       document.addEventListener("click", event => {
         if (!menu.contains(event.target) || event.target.closest("a")) menu.open = false;
       });
@@ -1737,6 +1763,52 @@
           menu.querySelector("summary").focus();
         }
       });
+
+      const fullscreen = document.querySelector("#fullscreen");
+      fullscreen.hidden = !document.fullscreenEnabled;
+      document.addEventListener("fullscreenchange", () => {
+        const active = Boolean(document.fullscreenElement);
+        fullscreen.setAttribute("aria-pressed", String(active));
+        fullscreen.title = active ? "Exit fullscreen" : "Enter fullscreen";
+        fullscreen.setAttribute("aria-label", fullscreen.title);
+      });
+      fullscreen.addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+        } catch {
+          fullscreen.title = "Fullscreen unavailable. Try again in Chrome.";
+        }
+      });
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(console.warn);
+      }
+
+      // Refresh only menu content so an open tablet stays in fullscreen.
+      let refreshing = false;
+      async function refreshMenu() {
+        if (document.hidden || refreshing || !navigator.onLine) return;
+        refreshing = true;
+        try {
+          const response = await fetch("./?menu=" + Date.now(), { cache: "no-store" });
+          if (!response.ok) return;
+          const page = new DOMParser().parseFromString(await response.text(), "text/html");
+          const next = page.querySelector("#menu-content");
+          if (!next?.querySelector(".section-title") || !next.querySelector(".footer") ||
+              next.innerHTML === menuHTML) return;
+          menuHTML = next.innerHTML;
+          document.querySelector("#menu-content").replaceWith(next);
+          buildNavigation();
+        } catch {
+          // Keep the last visible menu during connection outages.
+        } finally {
+          refreshing = false;
+        }
+      }
+      setInterval(refreshMenu, 300000);
+      document.addEventListener("visibilitychange", refreshMenu);
+      window.addEventListener("online", refreshMenu);
     </script>
   </body>
 </html>
